@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+  <title>RestoManager Pro | Solution SaaS Professionnelle</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&family=Playfair+Display:wght@400;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #0a0a0a;
+      --surface: #111111;
+      --surface-2: #1a1a1a;
+      --surface-3: #222222;
+      --border: rgba(255,255,255,0.08);
+      --border-2: rgba(255,255,255,0.12);
+      --text: #e5e7eb;
+      --text-secondary: #9ca3af;
+      --text-tertiary: #6b7280;
+      --gold: #f59e0b;
+      --gold-light: #fbbf24;
+      --gold-dark: #d97706;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --info: #3b82f6;
+      --purple: #8b5cf6;
+      --radius-sm: 8px;
+      --radius: 12px;
+      --radius-lg: 16px;
+      --sidebar-width: 280px;
+      --sidebar-width-mobile: 260px;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+    body.light {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --surface-3: #e2e8f0;
+      --border: rgba(0,0,0,0.08);
+      --border-2: rgba(0,0,0,0.12);
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-tertiary: #94a3b8;
+    }
+    body { 
+      font-family: 'Inter', sans-serif; 
+      background: var(--bg); 
+      color: var(--text); 
+      overflow-x: hidden;
+      width: 100%;
+      max-width: 100vw;
+    }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 10px; }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideInRight { from { opacity: 0; transform: translateX(100px); } to { opacity: 1; transform: translateX(0); } }
+    
+    /* ==================== AUTH RESPONSIVE ==================== */
+    .auth-container {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(ellipse at 20% 30%, var(--surface), var(--bg));
+      padding: 20px;
+    }
+    .auth-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: clamp(30px, 5vw, 48px) clamp(20px, 5vw, 40px);
+      width: 100%;
+      max-width: 460px;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+      animation: fadeInUp 0.5s ease;
+      margin: 16px;
+    }
+    .auth-logo-icon {
+      width: clamp(56px, 10vw, 64px);
+      height: clamp(56px, 10vw, 64px);
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(28px, 5vw, 32px);
+      margin: 0 auto 20px;
+      box-shadow: 0 8px 20px rgba(245,158,11,0.3);
+    }
+    .auth-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(24px, 6vw, 32px);
+      font-weight: 800;
+      text-align: center;
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .auth-sub { text-align: center; color: var(--text-secondary); font-size: clamp(12px, 3.5vw, 14px); margin: 8px 0 32px; }
+    .input-group { margin-bottom: 20px; }
+    .input-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; color: var(--text-secondary); }
+    .input-group input, .input-group select {
+      width: 100%;
+      padding: clamp(10px, 2.5vw, 12px) clamp(12px, 3vw, 16px);
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+    .input-group input:focus, .input-group select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(245,158,11,0.1); }
+    .btn-auth {
+      width: 100%;
+      padding: clamp(12px, 3vw, 14px);
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: clamp(14px, 3.5vw, 15px);
+      font-weight: 700;
+      color: #000;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-auth:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(245,158,11,0.4); }
+    
+    /* ==================== APP LAYOUT RESPONSIVE ==================== */
+    .app { display: flex; min-height: 100vh; position: relative; }
+    
+    /* SIDEBAR - MOBILE FIRST */
+    .sidebar {
+      width: var(--sidebar-width-mobile);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 1000;
+      transform: translateX(-100%);
+      transition: transform 0.3s ease;
+      box-shadow: 2px 0 20px rgba(0,0,0,0.3);
+    }
+    .sidebar.open {
+      transform: translateX(0);
+    }
+    /* Desktop sidebar */
+    @media (min-width: 1024px) {
+      .sidebar {
+        transform: translateX(0);
+        width: var(--sidebar-width);
+      }
+    }
+    
+    .sidebar-header { padding: 20px 16px; border-bottom: 1px solid var(--border); }
+    .logo { display: flex; align-items: center; gap: 12px; }
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    .logo-text { font-weight: 800; font-size: 16px; font-family: 'Playfair Display', serif; }
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: left;
+    }
+    .nav-item:hover { background: rgba(245,158,11,0.1); color: var(--gold); transform: translateX(4px); }
+    .nav-item.active { background: rgba(245,158,11,0.15); color: var(--gold); border-left: 3px solid var(--gold); }
+    
+    /* MAIN CONTENT RESPONSIVE */
+    .main {
+      flex: 1;
+      margin-left: 0;
+      padding: 20px 16px;
+      width: 100%;
+      transition: margin-left 0.3s ease;
+    }
+    @media (min-width: 1024px) {
+      .main {
+        margin-left: var(--sidebar-width);
+        padding: 32px 40px;
+      }
+    }
+    @media (max-width: 1023px) {
+      .main {
+        margin-left: 0;
+      }
+    }
+    
+    .page { display: none; animation: fadeInUp 0.4s ease; }
+    .page.active { display: block; }
+    
+    /* MENU BURGER POUR MOBILE */
+    .menu-toggle {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      width: 44px;
+      height: 44px;
+      background: var(--gold);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 1001;
+      font-size: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      transition: all 0.2s;
+    }
+    @media (min-width: 1024px) {
+      .menu-toggle {
+        display: none;
+      }
+    }
+    
+    /* Stats Grid Responsive */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 640px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+    }
+    
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    .stat-card:hover { transform: translateY(-4px); border-color: var(--gold); box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); }
+    .stat-icon { font-size: 24px; margin-bottom: 8px; }
+    .stat-label { font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
+    .stat-value { font-size: clamp(24px, 5vw, 32px); font-weight: 800; font-family: 'Playfair Display', serif; }
+    
+    /* Cards Responsive */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      transition: all 0.2s;
+    }
+    @media (min-width: 768px) {
+      .card {
+        padding: 20px 24px;
+        margin-bottom: 20px;
+      }
+    }
+    .card-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--gold); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+    @media (min-width: 768px) {
+      .card-title { margin-bottom: 20px; }
+    }
+    
+    /* Buttons Responsive */
+    .btn {
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    @media (min-width: 768px) {
+      .btn {
+        padding: 10px 20px;
+        font-size: 13px;
+        gap: 8px;
+      }
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--gold), var(--gold-dark)); color: #000; }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(245,158,11,0.4); }
+    .btn-success { background: var(--success); color: white; }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-outline { background: transparent; border: 2px solid var(--border); color: var(--text); }
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+    .btn-sm { padding: 5px 10px; font-size: 11px; }
+    @media (min-width: 768px) {
+      .btn-sm { padding: 6px 12px; font-size: 12px; }
+    }
+    
+    /* Grids Responsive */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 768px) {
+      .grid-2 {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 24px;
+      }
+    }
+    
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 640px) {
+      .grid-3 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (min-width: 1024px) {
+      .grid-3 {
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+      }
+    }
+    
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    @media (min-width: 640px) {
+      .grid-4 {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+    }
+    @media (min-width: 1024px) {
+      .grid-4 {
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 20px;
+      }
+    }
+    
+    /* Tables Grid Responsive */
+    .tables-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 12px;
+    }
+    @media (min-width: 640px) {
+      .tables-grid {
+        gap: 16px;
+      }
+    }
+    @media (min-width: 1024px) {
+      .tables-grid {
+        gap: 20px;
+      }
+    }
+    
+    .table-card {
+      background: var(--surface-2);
+      border: 2px solid transparent;
+      border-radius: var(--radius);
+      padding: 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    @media (min-width: 768px) {
+      .table-card {
+        padding: 20px;
+      }
+    }
+    .table-card:hover { transform: translateY(-4px); border-color: var(--gold); }
+    .table-card.selected { border-color: var(--gold); background: rgba(245,158,11,0.1); }
+    .table-num { font-size: clamp(20px, 5vw, 28px); font-weight: 800; font-family: 'Playfair Display', serif; }
+    
+    /* Menu Grid Responsive */
+    .menu-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    @media (min-width: 768px) {
+      .menu-grid {
+        gap: 12px;
+      }
+    }
+    .menu-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 12px;
+    }
+    @media (min-width: 768px) {
+      .menu-item {
+        padding: 12px 16px;
+        font-size: 13px;
+      }
+    }
+    .menu-item:hover { background: rgba(245,158,11,0.1); border-color: var(--gold); transform: scale(1.02); }
+    
+    /* Badge Responsive */
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: 600;
+    }
+    @media (min-width: 768px) {
+      .badge {
+        padding: 4px 12px;
+        font-size: 11px;
+      }
+    }
+    .badge-success { background: rgba(16,185,129,0.2); color: var(--success); }
+    .badge-warning { background: rgba(245,158,11,0.2); color: var(--warning); }
+    .badge-danger { background: rgba(239,68,68,0.2); color: var(--danger); }
+    .badge-info { background: rgba(59,130,246,0.2); color: var(--info); }
+    
+    /* Welcome Banner Responsive */
+    .welcome-banner {
+      background: linear-gradient(135deg, rgba(245,158,11,0.15), rgba(245,158,11,0.05));
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 20px;
+      border: 1px solid rgba(245,158,11,0.2);
+    }
+    @media (min-width: 768px) {
+      .welcome-banner {
+        padding: 28px 32px;
+        margin-bottom: 28px;
+      }
+    }
+    
+    /* Notification Responsive */
+    .notification-container {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 1001;
+      width: calc(100% - 32px);
+      max-width: 360px;
+    }
+    @media (min-width: 768px) {
+      .notification-container {
+        top: 20px;
+        right: 20px;
+        width: 360px;
+      }
+    }
+    .notification {
+      background: var(--surface);
+      border-left: 4px solid;
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      margin-bottom: 10px;
+      animation: slideInRight 0.3s ease;
+      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+      font-size: 13px;
+    }
+    @media (min-width: 768px) {
+      .notification {
+        padding: 14px 16px;
+        margin-bottom: 12px;
+      }
+    }
+    
+    /* Theme Toggle */
+    .theme-toggle {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 1000;
+      font-size: 18px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      transition: all 0.2s;
+    }
+    @media (min-width: 768px) {
+      .theme-toggle {
+        bottom: 24px;
+        right: 24px;
+        width: 52px;
+        height: 52px;
+        font-size: 22px;
+      }
+    }
+    .theme-toggle:hover { transform: scale(1.1); }
+    
+    /* Modal Responsive */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(8px);
+      z-index: 1100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal.active { display: flex; animation: fadeInUp 0.3s ease; }
+    .modal-content {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+    @media (min-width: 768px) {
+      .modal-content {
+        padding: 32px;
+      }
+    }
+    
+    /* Graph container */
+    .chart-container {
+      height: 200px;
+      width: 100%;
+    }
+    @media (min-width: 768px) {
+      .chart-container {
+        height: 250px;
+      }
+    }
+    
+    /* Scrollbar fine */
+    @media (max-width: 768px) {
+      ::-webkit-scrollbar { width: 3px; }
+    }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+  (function() {
+    // ========================================
+    // DONNÉES COMPLÈTES - SANS FIDÉLITÉ
+    // ========================================
+    
+    let appData = {
+      restaurant: { name: "Le Gourmet d'Abidjan", phone: "+225 27 20 30 40 50", email: "contact@legourmet.ci", address: "Cocody, Abidjan", slogan: "La gastronomie ivoirienne revisitée", logo: "🍽️" },
+      menu: [
+        { id: 1, name: "Attiéké Poisson", price: 2500, category: "Plat", available: true, description: "Attiéké frais avec poisson braisé" },
+        { id: 2, name: "Poulet Braisé", price: 4500, category: "Plat", available: true, description: "Poulet fermier braisé, sauce piment" },
+        { id: 3, name: "Riz Sauce Graine", price: 3000, category: "Plat", available: true, description: "Riz parfumé à la sauce graine de palme" },
+        { id: 4, name: "Alloco", price: 1200, category: "Entrée", available: true, description: "Banane plantain frite" },
+        { id: 5, name: "Jus de Gingembre", price: 500, category: "Boisson", available: true },
+        { id: 6, name: "Coca-Cola", price: 800, category: "Boisson", available: true },
+        { id: 7, name: "Eau Minérale", price: 100, category: "Boisson", available: true },
+        { id: 8, name: "Dessert Glacé", price: 1500, category: "Dessert", available: true }
+      ],
+      tables: [
+        { id: 1, number: "T1", capacity: 2, status: "libre" },
+        { id: 2, number: "T2", capacity: 4, status: "libre" },
+        { id: 3, number: "T3", capacity: 4, status: "libre" },
+        { id: 4, number: "T4", capacity: 6, status: "libre" },
+        { id: 5, number: "T5", capacity: 2, status: "libre" },
+        { id: 6, number: "T6", capacity: 8, status: "libre" }
+      ],
+      staff: [
+        { id: 1, name: "Jean Kouadio", role: "Chef", status: "present", phone: "+225 0701010101", shift: "08h-16h", avatar: "👨‍🍳", email: "jean@legourmet.ci" },
+        { id: 2, name: "Marie Konan", role: "Serveuse", status: "present", phone: "+225 0702020202", shift: "10h-18h", avatar: "👩‍🍳", email: "marie@legourmet.ci" },
+        { id: 3, name: "Paul Yao", role: "Caissier", status: "present", phone: "+225 0703030303", shift: "09h-17h", avatar: "💰", email: "paul@legourmet.ci" }
+      ],
+      stock: [
+        { id: 1, name: "Riz", qty: 25, unit: "kg", min: 10, price: 600 },
+        { id: 2, name: "Huile", qty: 8, unit: "L", min: 5, price: 1200 },
+        { id: 3, name: "Poulet", qty: 12, unit: "kg", min: 8, price: 3500 },
+        { id: 4, name: "Poisson", qty: 6, unit: "kg", min: 5, price: 2200 }
+      ],
+      orders: []
+    };
+    
+    let users = [
+      { id: "1", name: "Admin Resto", email: "admin@resto.com", password: "admin123", role: "admin", avatar: "👨‍💼" },
+      { id: "2", name: "Jean Serveur", email: "serveur@resto.com", password: "serveur123", role: "staff", avatar: "👨‍🍳" }
+    ];
+    
+    // État global
+    let currentUser = null;
+    let currentPage = "dashboard";
+    let selectedTable = null;
+    let cart = [];
+    let notifications = [];
+    let salesChart = null;
+    let sidebarOpen = false;
+    
+    // ========================================
+    // FONCTIONS UTILITAIRES
+    // ========================================
+    
+    function formatPrice(p) { return p.toLocaleString() + " FCFA"; }
+    function formatDate(date) { return new Date(date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+    function getTimeAgo(date) {
+      const seconds = Math.floor((new Date() - new Date(date)) / 1000);
+      if (seconds < 60) return "à l'instant";
+      if (seconds < 3600) return `il y a ${Math.floor(seconds / 60)} min`;
+      if (seconds < 86400) return `il y a ${Math.floor(seconds / 3600)} h`;
+      return `il y a ${Math.floor(seconds / 86400)} j`;
+    }
+    
+    function saveData() { 
+      localStorage.setItem("resto_data_pro", JSON.stringify(appData)); 
+      localStorage.setItem("resto_users_pro", JSON.stringify(users)); 
+    }
+    
+    function loadData() {
+      const saved = localStorage.getItem("resto_data_pro");
+      if (saved) appData = JSON.parse(saved);
+      const savedUsers = localStorage.getItem("resto_users_pro");
+      if (savedUsers) users = JSON.parse(savedUsers);
+    }
+    
+    function addNotification(message, type = "info") {
+      const id = Date.now();
+      notifications.unshift({ id, message, type, date: new Date() });
+      setTimeout(() => { 
+        notifications = notifications.filter(n => n.id !== id); 
+        renderApp(); 
+      }, 4500);
+      renderApp();
+    }
+    
+    function toggleSidebar() {
+      sidebarOpen = !sidebarOpen;
+      const sidebar = document.querySelector(".sidebar");
+      if (sidebar) {
+        if (sidebarOpen) sidebar.classList.add("open");
+        else sidebar.classList.remove("open");
+      }
+    }
+    
+    // ========================================
+    // AUTHENTIFICATION
+    // ========================================
+    
+    function login(email, password) {
+      const user = users.find(u => u.email === email && u.password === password);
+      if (user) { 
+        currentUser = user; 
+        addNotification(`👋 Bonjour ${user.name} ! Bienvenue sur RestoManager Pro`, "success"); 
+        return true; 
+      }
+      return false;
+    }
+    
+    function register(name, email, password) {
+      if (users.find(u => u.email === email)) return false;
+      users.push({ id: Date.now().toString(), name, email, password, role: "staff", avatar: "👤" });
+      saveData();
+      return true;
+    }
+    
+    function logout() { 
+      currentUser = null; 
+      cart = []; 
+      selectedTable = null; 
+      renderAuth(); 
+    }
+    
+    // ========================================
+    // CRUD MENU
+    // ========================================
+    
+    function addMenuItem(item) { 
+      appData.menu.push({ ...item, id: Date.now() }); 
+      saveData(); 
+      renderApp(); 
+      addNotification(`🍽️ Nouveau plat ajouté : ${item.name}`, "success"); 
+    }
+    
+    function deleteMenuItem(id) { 
+      const item = appData.menu.find(i => i.id === id);
+      appData.menu = appData.menu.filter(i => i.id !== id); 
+      saveData(); 
+      renderApp(); 
+      addNotification(`🗑️ Plat supprimé : ${item?.name}`, "info"); 
+    }
+    
+    // ========================================
+    // CRUD TABLES
+    // ========================================
+    
+    function updateTableStatus(id, status) { 
+      const t = appData.tables.find(t => t.id === id); 
+      if (t) { 
+        t.status = status; 
+        saveData(); 
+        renderApp(); 
+        addNotification(`🪑 Table ${t.number} : ${status === 'libre' ? 'libérée' : 'occupée'}`, "info"); 
+      } 
+    }
+    
+    function addTable(table) { 
+      appData.tables.push({ ...table, id: Date.now() }); 
+      saveData(); 
+      renderApp(); 
+      addNotification(`🪑 Table ${table.number} ajoutée`, "success"); 
+    }
+    
+    function deleteTable(id) { 
+      const table = appData.tables.find(t => t.id === id);
+      appData.tables = appData.tables.filter(t => t.id !== id); 
+      saveData(); 
+      renderApp();
+      addNotification(`🗑️ Table ${table?.number} supprimée`, "info");
+    }
+    
+    // ========================================
+    // CRUD STOCK
+    // ========================================
+    
+    function addStockItem(item) { 
+      appData.stock.push({ ...item, id: Date.now() }); 
+      saveData(); 
+      renderApp(); 
+      addNotification(`📦 Nouveau produit : ${item.name} (${item.qty} ${item.unit})`, "success"); 
+    }
+    
+    function updateStock(id, qty) { 
+      const s = appData.stock.find(s => s.id === id); 
+      if (s) { 
+        s.qty = parseInt(qty); 
+        saveData(); 
+        renderApp(); 
+        if (s.qty < s.min) addNotification(`⚠️ Stock critique : ${s.name} (${s.qty} ${s.unit})`, "warning"); 
+        else addNotification(`📦 Stock mis à jour : ${s.name} (${s.qty} ${s.unit})`, "success");
+      } 
+    }
+    
+    function deleteStockItem(id) { 
+      const item = appData.stock.find(s => s.id === id); 
+      appData.stock = appData.stock.filter(s => s.id !== id); 
+      saveData(); 
+      renderApp(); 
+      addNotification(`🗑️ Produit supprimé : ${item?.name}`, "info"); 
+    }
+    
+    // ========================================
+    // CRUD STAFF
+    // ========================================
+    
+    function addStaff(member) { 
+      appData.staff.push({ ...member, id: Date.now(), avatar: "👨‍🍳" }); 
+      saveData(); 
+      renderApp(); 
+      addNotification(`👥 ${member.name} a rejoint l'équipe`, "success"); 
+    }
+    
+    function updateStaff(id, updates) { 
+      const s = appData.staff.find(s => s.id === id); 
+      if (s) { 
+        Object.assign(s, updates); 
+        saveData(); 
+        renderApp(); 
+        addNotification(`👤 ${s.name} : ${updates.status || 'modifié'}`, "info"); 
+      } 
+    }
+    
+    function deleteStaff(id) { 
+      const staff = appData.staff.find(s => s.id === id);
+      appData.staff = appData.staff.filter(s => s.id !== id); 
+      saveData(); 
+      renderApp();
+      addNotification(`🗑️ Employé supprimé : ${staff?.name}`, "info");
+    }
+    
+    // ========================================
+    // POS - CAISSE
+    // ========================================
+    
+    function addToCart(item) { 
+      const exist = cart.find(i => i.id === item.id); 
+      if (exist) exist.qty++; 
+      else cart.push({ ...item, qty: 1 }); 
+      renderApp(); 
+      addNotification(`➕ ${item.name} ajouté au panier`, "info"); 
+    }
+    
+    function removeFromCart(id) { 
+      const item = cart.find(i => i.id === id);
+      cart = cart.filter(i => i.id !== id); 
+      renderApp();
+      if (item) addNotification(`➖ ${item.name} retiré du panier`, "info");
+    }
+    
+    function getCartTotal() { return cart.reduce((s, i) => s + i.price * i.qty, 0); }
+    
+    function processMobileMoney(amount, phone, operator) {
+      return new Promise((resolve) => {
+        addNotification(`💳 Paiement de ${formatPrice(amount)} via ${operator} en cours... (${phone})`, "info");
+        setTimeout(() => {
+          addNotification(`✅ Paiement ${operator} de ${formatPrice(amount)} confirmé pour ${phone}`, "success");
+          resolve(true);
+        }, 1500);
+      });
+    }
+    
+    function createOrder() {
+      if (!cart.length) { addNotification("⚠️ Panier vide", "warning"); return; }
+      if (!selectedTable) { addNotification("⚠️ Sélectionnez une table", "warning"); return; }
+      
+      const order = { 
+        id: Date.now(), 
+        table: selectedTable, 
+        items: [...cart], 
+        total: getCartTotal(), 
+        status: "pending", 
+        createdAt: new Date().toISOString() 
+      };
+      appData.orders.unshift(order);
+      
+      const table = appData.tables.find(t => t.number === selectedTable);
+      if (table) table.status = "occupied";
+      
+      cart = [];
+      selectedTable = null;
+      saveData();
+      addNotification(`🍽️ Nouvelle commande #${order.id.toString().slice(-6)} - Table ${order.table} - ${formatPrice(order.total)}`, "success");
+      renderApp();
+    }
+    
+    function completeOrder(id, method = "cash", phone = "") {
+      const order = appData.orders.find(o => o.id === id);
+      if (order && order.status === "pending") {
+        if (method === "orange" || method === "mtn") {
+          processMobileMoney(order.total, phone, method === "orange" ? "Orange Money" : "MTN Money").then(() => {
+            order.status = "paid";
+            const table = appData.tables.find(t => t.number === order.table);
+            if (table) table.status = "libre";
+            saveData();
+            renderApp();
+          });
+        } else {
+          order.status = "paid";
+          const table = appData.tables.find(t => t.number === order.table);
+          if (table) table.status = "libre";
+          saveData();
+          addNotification(`✅ Commande #${order.id.toString().slice(-6)} payée en espèces`, "success");
+          renderApp();
+        }
+      }
+    }
+    
+    // ========================================
+    // STATISTIQUES (sans clients)
+    // ========================================
+    
+    function getStats() {
+      const totalRevenue = appData.orders.reduce((s, o) => s + o.total, 0);
+      const pendingOrders = appData.orders.filter(o => o.status === "pending").length;
+      const occupiedTables = appData.tables.filter(t => t.status === "occupied").length;
+      const lowStock = appData.stock.filter(s => s.qty < s.min).length;
+      const avgTicket = appData.orders.length ? Math.round(totalRevenue / appData.orders.length) : 0;
+      return { totalRevenue, pendingOrders, occupiedTables, lowStock, avgTicket };
+    }
+    
+    // ========================================
+    // EXPORTS
+    // ========================================
+    
+    function exportOrdersCSV() {
+      let csv = "ID,Table,Total (FCFA),Statut,Date,Articles\n";
+      appData.orders.forEach(o => {
+        const articles = o.items.map(i => `${i.name}(${i.qty})`).join(";");
+        csv += `${o.id},${o.table},${o.total},${o.status === 'pending' ? 'En attente' : 'Payée'},${new Date(o.createdAt).toLocaleString()},${articles}\n`;
+      });
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `commandes_${new Date().toISOString().slice(0,10)}.csv`;
+      link.click();
+      addNotification("📊 Export CSV effectué", "success");
+    }
+    
+    function exportOrdersPDF() {
+      const element = document.getElementById("pdf-export-content");
+      if (!element) return;
+      html2pdf().set({ 
+        margin: 0.5, 
+        filename: `rapport_${new Date().toISOString().slice(0,10)}.pdf`, 
+        image: { type: 'jpeg', quality: 0.98 }, 
+        html2canvas: { scale: 2 }, 
+        jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' } 
+      }).from(element).save();
+      addNotification("📄 Export PDF effectué", "success");
+    }
+    
+    // ========================================
+    // THÈME
+    // ========================================
+    
+    function toggleTheme() {
+      document.body.classList.toggle("light");
+      localStorage.setItem("theme", document.body.classList.contains("light") ? "light" : "dark");
+    }
+    
+    function initTheme() { 
+      if (localStorage.getItem("theme") === "light") document.body.classList.add("light"); 
+    }
+    
+    // ========================================
+    // GRAPHIQUE
+    // ========================================
+    
+    function initChart() {
+      const canvas = document.getElementById("salesChart");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const last7Days = [];
+      const last7Revenues = [];
+      for (let i = 6; i >= 0; i--) {
+        const date = new Date();
+        date.setDate(date.getDate() - i);
+        last7Days.push(date.toLocaleDateString('fr-FR', { weekday: 'short' }));
+        const dayRevenue = appData.orders.filter(o => new Date(o.createdAt).toDateString() === date.toDateString()).reduce((s, o) => s + o.total, 0);
+        last7Revenues.push(dayRevenue);
+      }
+      if (salesChart) salesChart.destroy();
+      salesChart = new Chart(ctx, {
+        type: 'line',
+        data: { 
+          labels: last7Days, 
+          datasets: [{ 
+            label: 'Chiffre d\'affaires (FCFA)', 
+            data: last7Revenues, 
+            borderColor: '#f59e0b', 
+            backgroundColor: 'rgba(245,158,11,0.1)', 
+            tension: 0.4, 
+            fill: true 
+          }] 
+        },
+        options: { 
+          responsive: true, 
+          maintainAspectRatio: false,
+          plugins: { 
+            legend: { labels: { color: '#9ca3af' } },
+            tooltip: { callbacks: { label: (ctx) => `${formatPrice(ctx.raw)}` } }
+          }
+        }
+      });
+    }
+    
+    // ========================================
+    // RENDU AUTH
+    // ========================================
+    
+    function renderAuth() {
+      document.getElementById("root").innerHTML = `
+        <div class="auth-container">
+          <div class="auth-card">
+            <div class="auth-logo-icon">🍽️</div>
+            <div class="auth-title">RestoManager Pro</div>
+            <div class="auth-sub">La solution complète pour votre restaurant</div>
+            <div style="display: flex; gap: 12px; margin-bottom: 24px;">
+              <button id="authLoginTab" style="flex:1; padding: 12px; background: var(--gold); border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">Connexion</button>
+              <button id="authRegisterTab" style="flex:1; padding: 12px; background: transparent; border: 2px solid var(--border); border-radius: 8px; font-weight: 600; cursor: pointer; color: var(--text);">Inscription</button>
+            </div>
+            <div id="authLoginPanel">
+              <div class="input-group"><label>📧 Email</label><input type="email" id="loginEmail" value="admin@resto.com"></div>
+              <div class="input-group"><label>🔒 Mot de passe</label><input type="password" id="loginPassword" value="admin123"></div>
+              <button id="doLoginBtn" class="btn-auth">Se connecter</button>
+            </div>
+            <div id="authRegisterPanel" style="display: none;">
+              <div class="input-group"><label>👤 Nom complet</label><input type="text" id="regName" placeholder="Jean Kouadio"></div>
+              <div class="input-group"><label>📧 Email</label><input type="email" id="regEmail" placeholder="jean@resto.com"></div>
+              <div class="input-group"><label>🔒 Mot de passe</label><input type="password" id="regPassword" placeholder="••••••"></div>
+              <button id="doRegisterBtn" class="btn-auth">Créer mon compte</button>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      document.getElementById("authLoginTab").onclick = () => {
+        document.getElementById("authLoginPanel").style.display = "block";
+        document.getElementById("authRegisterPanel").style.display = "none";
+        document.getElementById("authLoginTab").style.background = "var(--gold)";
+        document.getElementById("authRegisterTab").style.background = "transparent";
+      };
+      document.getElementById("authRegisterTab").onclick = () => {
+        document.getElementById("authLoginPanel").style.display = "none";
+        document.getElementById("authRegisterPanel").style.display = "block";
+        document.getElementById("authRegisterTab").style.background = "var(--gold)";
+        document.getElementById("authLoginTab").style.background = "transparent";
+      };
+      document.getElementById("doLoginBtn").onclick = () => {
+        const email = document.getElementById("loginEmail").value;
+        const pwd = document.getElementById("loginPassword").value;
+        if (login(email, pwd)) { renderApp(); } 
+        else { alert("❌ Email ou mot de passe incorrect\n\nTest: admin@resto.com / admin123"); }
+      };
+      document.getElementById("doRegisterBtn").onclick = () => {
+        const name = document.getElementById("regName").value;
+        const email = document.getElementById("regEmail").value;
+        const pwd = document.getElementById("regPassword").value;
+        if (!name || !email || !pwd) { alert("Veuillez remplir tous les champs"); return; }
+        if (register(name, email, pwd)) { 
+          alert("✅ Inscription réussie ! Connectez-vous"); 
+          document.getElementById("authLoginTab").click();
+          document.getElementById("loginEmail").value = email;
+        } else { alert("❌ Email déjà utilisé"); }
+      };
+    }
+    
+    // ========================================
+    // RENDU APP PRINCIPAL (SANS FIDÉLITÉ)
+    // ========================================
+    
+    function renderApp() {
+      const stats = getStats();
+      const todayOrders = appData.orders.filter(o => new Date(o.createdAt).toDateString() === new Date().toDateString());
+      const todayRevenue = todayOrders.reduce((s, o) => s + o.total, 0);
+      
+      const html = `
+        <div class="menu-toggle" id="menuToggle">
+          <i class="fas fa-bars"></i>
+        </div>
+        <div class="app">
+          <div class="sidebar">
+            <div class="sidebar-header">
+              <div class="logo">
+                <div class="logo-icon">${appData.restaurant.logo}</div>
+                <div><div class="logo-text">RestoManager</div><div style="font-size:10px; color:var(--text-tertiary);">PROFESSIONNEL</div></div>
+              </div>
+            </div>
+            <div style="padding:16px 0;">
+              <button class="nav-item ${currentPage === "dashboard" ? "active" : ""}" data-page="dashboard"><i class="fas fa-chart-line"></i> Tableau de bord</button>
+              <button class="nav-item ${currentPage === "menu" ? "active" : ""}" data-page="menu"><i class="fas fa-utensils"></i> Menu</button>
+              <button class="nav-item ${currentPage === "tables" ? "active" : ""}" data-page="tables"><i class="fas fa-chair"></i> Plan de salle</button>
+              <button class="nav-item ${currentPage === "pos" ? "active" : ""}" data-page="pos"><i class="fas fa-cash-register"></i> Caisse POS</button>
+              <button class="nav-item ${currentPage === "orders" ? "active" : ""}" data-page="orders"><i class="fas fa-clipboard-list"></i> Commandes <span class="badge badge-warning" style="margin-left:auto;">${stats.pendingOrders}</span></button>
+              <button class="nav-item ${currentPage === "stock" ? "active" : ""}" data-page="stock"><i class="fas fa-boxes"></i> Stocks</button>
+              <button class="nav-item ${currentPage === "staff" ? "active" : ""}" data-page="staff"><i class="fas fa-users"></i> Équipe</button>
+              <button class="nav-item ${currentPage === "reports" ? "active" : ""}" data-page="reports"><i class="fas fa-chart-bar"></i> Rapports</button>
+            </div>
+            <div style="position:absolute; bottom:20px; left:20px; right:20px;">
+              <div style="padding:16px; background:var(--surface-2); border-radius:12px; margin-bottom:12px;">
+                <div style="display:flex; align-items:center; gap:12px;">
+                  <div style="font-size:32px;">${currentUser?.avatar || "👤"}</div>
+                  <div><div style="font-weight:600;">${currentUser?.name}</div><div style="font-size:11px; color:var(--text-tertiary);">${currentUser?.role === "admin" ? "Administrateur" : "Équipe"}</div></div>
+                </div>
+              </div>
+              <button id="logoutBtn" class="btn btn-outline btn-sm" style="width:100%;"><i class="fas fa-sign-out-alt"></i> Déconnexion</button>
+            </div>
+          </div>
+          <div class="main">
+            <div class="notification-container" id="notifications"></div>
+            
+            <!-- Dashboard -->
+            <div id="page-dashboard" class="page ${currentPage === "dashboard" ? "active" : ""}">
+              <div class="welcome-banner">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                  <div><h2 style="font-family:'Playfair Display'; margin-bottom:8px; font-size:clamp(20px,5vw,28px);">Bonjour ${currentUser?.name} 👋</h2><p style="color:var(--text-secondary); font-size:clamp(12px,3vw,14px);">${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p></div>
+                  <div style="text-align:right;"><div style="font-size:clamp(24px,6vw,28px); font-weight:800;">${formatPrice(todayRevenue)}</div><div style="font-size:12px;">aujourd'hui</div></div>
+                </div>
+              </div>
+              <div class="stats-grid">
+                <div class="stat-card"><div class="stat-icon">💰</div><div class="stat-label">CA Total</div><div class="stat-value">${formatPrice(stats.totalRevenue)}</div></div>
+                <div class="stat-card"><div class="stat-icon">📋</div><div class="stat-label">Commandes en cours</div><div class="stat-value">${stats.pendingOrders}</div></div>
+                <div class="stat-card"><div class="stat-icon">🪑</div><div class="stat-label">Tables occupées</div><div class="stat-value">${stats.occupiedTables}/${appData.tables.length}</div></div>
+                <div class="stat-card"><div class="stat-icon">🎫</div><div class="stat-label">Panier moyen</div><div class="stat-value">${formatPrice(stats.avgTicket)}</div></div>
+                <div class="stat-card"><div class="stat-icon">⚠️</div><div class="stat-label">Alertes stock</div><div class="stat-value" style="color:${stats.lowStock > 0 ? '#ef4444' : '#10b981'}">${stats.lowStock}</div></div>
+              </div>
+              <div class="grid-2">
+                <div class="card"><div class="card-title"><i class="fas fa-chart-line"></i> Évolution des ventes (7 jours)</div><div class="chart-container"><canvas id="salesChart"></canvas></div></div>
+                <div class="card"><div class="card-title"><i class="fas fa-clock"></i> Dernières commandes</div>${appData.orders.slice(0,5).map(o => `<div style="padding:12px 0; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;"><div><strong>Table ${o.table}</strong><div style="font-size:11px; color:var(--text-tertiary);">${getTimeAgo(o.createdAt)}</div></div><div>${formatPrice(o.total)}</div><span class="badge ${o.status === 'pending' ? 'badge-warning' : 'badge-success'}">${o.status === 'pending' ? 'En attente' : 'Payée'}</span></div>`).join('') || '<div style="text-align:center; padding:20px;">Aucune commande récente</div>'}</div>
+              </div>
+            </div>
+            
+            <!-- Menu -->
+            <div id="page-menu" class="page ${currentPage === "menu" ? "active" : ""}">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;"><h2 style="font-size:clamp(20px,5vw,28px);"><i class="fas fa-utensils"></i> Carte & Menu</h2><button id="openMenuModal" class="btn btn-primary"><i class="fas fa-plus"></i> Nouveau plat</button></div>
+              <div class="grid-4">${appData.menu.map(item => `<div class="card"><div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;"><div><div style="font-weight:700; font-size:clamp(16px,4vw,18px);">${item.name}</div><div style="font-size:12px; color:var(--text-tertiary); margin:4px 0;">${item.category}</div><div class="badge badge-info">${formatPrice(item.price)}</div></div><button class="btn btn-danger btn-sm" data-delete-menu="${item.id}"><i class="fas fa-trash"></i></button></div></div>`).join('')}</div>
+            </div>
+            
+            <!-- Tables -->
+            <div id="page-tables" class="page ${currentPage === "tables" ? "active" : ""}">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;"><h2 style="font-size:clamp(20px,5vw,28px);"><i class="fas fa-chair"></i> Plan de salle</h2><button id="openTableModal" class="btn btn-primary"><i class="fas fa-plus"></i> Ajouter une table</button></div>
+              <div class="tables-grid">${appData.tables.map(t => `<div class="table-card ${selectedTable === t.number ? 'selected' : ''}" data-table="${t.number}"><div class="table-num">${t.number}</div><div>${t.capacity} pers.</div><div class="badge ${t.status === 'libre' ? 'badge-success' : 'badge-warning'}" style="margin:8px 0;">${t.status === 'libre' ? 'Libre' : 'Occupée'}</div><div style="display:flex; gap:6px; justify-content:center; flex-wrap:wrap;"><button class="btn btn-outline btn-sm" data-qr-table="${t.number}"><i class="fas fa-qrcode"></i> QR</button><select id="status-${t.id}" class="btn-outline btn-sm" style="margin:4px 0;"><option ${t.status==='libre'?'selected':''}>libre</option><option ${t.status==='occupied'?'selected':''}>occupied</option></select><button data-update-table="${t.id}" class="btn btn-primary btn-sm"><i class="fas fa-check"></i></button><button data-delete-table="${t.id}" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i></button></div></div>`).join('')}</div>
+            </div>
+            
+            <!-- POS -->
+            <div id="page-pos" class="page ${currentPage === "pos" ? "active" : ""}">
+              <h2 style="font-size:clamp(20px,5vw,28px); margin-bottom:16px;"><i class="fas fa-cash-register"></i> Caisse POS</h2>
+              <div style="margin-bottom:20px; padding:12px; background:var(--surface-2); border-radius:8px;">Table sélectionnée : <strong>${selectedTable || "Aucune"}</strong></div>
+              <div class="grid-2">
+                <div class="card"><div class="card-title"><i class="fas fa-utensils"></i> Menu</div><div class="menu-grid">${appData.menu.map(m => `<div class="menu-item" data-pos-add="${m.id}"><div style="font-weight:600;">${m.name}</div><div style="color:var(--gold);">${formatPrice(m.price)}</div></div>`).join('')}</div><div style="margin-top:16px;"><select id="posTableSelect" style="width:100%; padding:12px; background:var(--surface-2); border:1px solid var(--border); border-radius:8px;"><option value="">Choisir une table</option>${appData.tables.map(t => `<option value="${t.number}" ${selectedTable===t.number ? 'selected' : ''}>${t.number} (${t.capacity} pers.)</option>`).join('')}</select></div></div>
+                <div class="card"><div class="card-title"><i class="fas fa-shopping-cart"></i> Panier</div><div id="cartItems">${cart.map(i => `<div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border); flex-wrap:wrap; gap:8px;"><span>${i.name} x${i.qty}</span><span>${formatPrice(i.price*i.qty)}</span><button data-remove-cart="${i.id}" class="btn btn-danger btn-sm"><i class="fas fa-times"></i></button></div>`).join('')}</div><div style="text-align:right; margin-top:16px; font-size:clamp(20px,5vw,24px); font-weight:800; color:var(--gold);">Total: ${formatPrice(getCartTotal())}</div><div style="display:flex; gap:12px; margin-top:16px; flex-wrap:wrap;"><button id="validateOrder" class="btn btn-primary"><i class="fas fa-check"></i> Valider commande</button><button id="clearCart" class="btn btn-outline"><i class="fas fa-trash"></i> Vider</button></div></div>
+              </div>
+            </div>
+            
+            <!-- Commandes -->
+            <div id="page-orders" class="page ${currentPage === "orders" ? "active" : ""}">
+              <h2 style="font-size:clamp(20px,5vw,28px); margin-bottom:16px;"><i class="fas fa-clipboard-list"></i> Commandes</h2>
+              <div id="pdf-export-content">${appData.orders.map(o => `<div class="card"><div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;"><div><strong>Table ${o.table}</strong> · #${o.id.toString().slice(-6)}<div style="font-size:12px;">${formatDate(o.createdAt)}</div></div><div><strong>${formatPrice(o.total)}</strong></div><div>${o.status === 'pending' ? '<span class="badge badge-warning">En attente</span>' : '<span class="badge badge-success">Payée</span>'}</div></div><div style="margin-top:12px;">${o.items.map(i => `${i.name} x${i.qty}`).join(' · ')}</div>${o.status === 'pending' ? `<div style="margin-top:16px; display:flex; gap:8px; flex-wrap:wrap;"><button data-complete="${o.id}" data-method="cash" class="btn btn-success btn-sm"><i class="fas fa-money-bill"></i> Espèces</button><button data-complete="${o.id}" data-method="orange" class="btn btn-primary btn-sm"><i class="fas fa-mobile-alt"></i> Orange Money</button><button data-complete="${o.id}" data-method="mtn" class="btn btn-primary btn-sm"><i class="fas fa-mobile-alt"></i> MTN Money</button></div>` : ''}</div>`).join('') || '<div class="card" style="text-align:center;">Aucune commande pour le moment</div>'}</div>
+              <div class="card"><div class="card-title"><i class="fas fa-download"></i> Exporter les rapports</div><div style="display:flex; gap:12px; flex-wrap:wrap;"><button id="exportCSV" class="btn btn-primary"><i class="fas fa-file-csv"></i> Export CSV</button><button id="exportPDF" class="btn btn-primary"><i class="fas fa-file-pdf"></i> Export PDF</button></div></div>
+            </div>
+            
+            <!-- Stock -->
+            <div id="page-stock" class="page ${currentPage === "stock" ? "active" : ""}">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;"><h2 style="font-size:clamp(20px,5vw,28px);"><i class="fas fa-boxes"></i> Gestion des stocks</h2><button id="openStockModal" class="btn btn-primary"><i class="fas fa-plus"></i> Ajouter un produit</button></div>
+              <div class="grid-3">${appData.stock.map(s => `<div class="card"><div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px;"><div><div style="font-weight:700; font-size:16px;">${s.name}</div><div style="font-size:12px; color:var(--text-tertiary); margin:4px 0;">Seuil: ${s.min} ${s.unit} · Prix: ${formatPrice(s.price)}</div><div class="badge ${s.qty < s.min ? 'badge-danger' : 'badge-success'}">${s.qty} ${s.unit} disponibles</div></div><button class="btn btn-danger btn-sm" data-delete-stock="${s.id}"><i class="fas fa-trash"></i></button></div><div style="margin-top:16px;"><div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;"><input type="number" id="stock-${s.id}" value="${s.qty}" style="width:100px; padding:8px; background:var(--surface-2); border:1px solid var(--border); border-radius:6px;"><button data-update-stock="${s.id}" class="btn btn-primary btn-sm"><i class="fas fa-save"></i> Mettre à jour</button></div></div></div>`).join('')}</div>
+            </div>
+            
+            <!-- Staff -->
+            <div id="page-staff" class="page ${currentPage === "staff" ? "active" : ""}">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;"><h2 style="font-size:clamp(20px,5vw,28px);"><i class="fas fa-users"></i> Équipe</h2><button id="openStaffModal" class="btn btn-primary"><i class="fas fa-plus"></i> Recruter</button></div>
+              <div class="grid-3">${appData.staff.map(s => `<div class="card"><div style="display:flex; align-items:center; gap:12px; margin-bottom:12px; flex-wrap:wrap;"><div style="font-size:32px;">${s.avatar || "👤"}</div><div><div style="font-weight:700;">${s.name}</div><div style="font-size:12px;">${s.role}</div></div></div><div style="font-size:12px; margin-bottom:12px;"><i class="fas fa-phone"></i> ${s.phone}<br><i class="fas fa-clock"></i> ${s.shift}</div><div style="display:flex; gap:8px; flex-wrap:wrap;"><select id="staff-status-${s.id}" class="btn-outline btn-sm"><option ${s.status==='present'?'selected':''}>present</option><option ${s.status==='absent'?'selected':''}>absent</option><option ${s.status==='conge'?'selected':''}>conge</option></select><button data-update-staff="${s.id}" class="btn btn-primary btn-sm"><i class="fas fa-check"></i></button><button data-delete-staff="${s.id}" class="btn btn-danger btn-sm"><i class="fas fa-trash"></i></button></div></div>`).join('')}</div>
+            </div>
+            
+            <!-- Rapports -->
+            <div id="page-reports" class="page ${currentPage === "reports" ? "active" : ""}">
+              <h2 style="font-size:clamp(20px,5vw,28px); margin-bottom:16px;"><i class="fas fa-chart-bar"></i> Rapports et analyses</h2>
+              <div class="card"><div class="card-title">📊 Synthèse générale</div><div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px,1fr)); gap:16px;"><div><strong>CA Total</strong><br>${formatPrice(stats.totalRevenue)}</div><div><strong>Nombre de commandes</strong><br>${appData.orders.length}</div><div><strong>Panier moyen</strong><br>${formatPrice(stats.avgTicket)}</div><div><strong>Tables occupées</strong><br>${stats.occupiedTables} / ${appData.tables.length}</div><div><strong>Employés présents</strong><br>${appData.staff.filter(s => s.status === 'present').length}/${appData.staff.length}</div></div></div>
+              <div class="card"><div class="card-title">🍽 Top 5 des plats les plus vendus</div>${(() => {
+                const platCount = {};
+                appData.orders.forEach(o => {
+                  o.items.forEach(i => {
+                    platCount[i.name] = (platCount[i.name] || 0) + i.qty;
+                  });
+                });
+                const topPlats = Object.entries(platCount).sort((a,b) => b[1] - a[1]).slice(0,5);
+                return topPlats.length ? topPlats.map(([nom, qte]) => `<div style="padding:8px 0; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;"><strong>${nom}</strong> <span>${qte} vendus</span></div>`).join('') : '<div>Aucune donnée</div>';
+              })()}</div>
+            </div>
+          </div>
+        </div>
+        <div class="theme-toggle" id="themeToggle"><i class="fas fa-moon"></i></div>
+        
+        <!-- Modals -->
+        <div id="menuModal" class="modal"><div class="modal-content"><h3><i class="fas fa-plus"></i> Nouveau plat</h3><div class="input-group"><label>Nom</label><input id="menuName" placeholder="Ex: Poisson braisé"></div><div class="input-group"><label>Prix (FCFA)</label><input id="menuPrice" type="number" placeholder="2500"></div><div class="input-group"><label>Catégorie</label><select id="menuCategory"><option>Plat</option><option>Entrée</option><option>Boisson</option><option>Dessert</option></select></div><div class="input-group"><label>Description</label><textarea id="menuDesc" rows="2" placeholder="Description du plat..."></textarea></div><div style="display:flex; gap:12px; margin-top:20px; flex-wrap:wrap;"><button id="confirmMenu" class="btn btn-primary">Ajouter</button><button id="closeMenuModal" class="btn btn-outline">Annuler</button></div></div></div>
+        
+        <div id="tableModal" class="modal"><div class="modal-content"><h3><i class="fas fa-plus"></i> Nouvelle table</h3><div class="input-group"><label>Numéro</label><input id="tableNumber" placeholder="Ex: T7"></div><div class="input-group"><label>Capacité (personnes)</label><input id="tableCapacity" type="number" placeholder="4"></div><div style="display:flex; gap:12px; margin-top:20px; flex-wrap:wrap;"><button id="confirmTable" class="btn btn-primary">Ajouter</button><button id="closeTableModal" class="btn btn-outline">Annuler</button></div></div></div>
+        
+        <div id="staffModal" class="modal"><div class="modal-content"><h3><i class="fas fa-plus"></i> Nouvel employé</h3><div class="input-group"><label>Nom complet</label><input id="staffName" placeholder="Jean Kouadio"></div><div class="input-group"><label>Poste</label><input id="staffRole" placeholder="Serveur, Chef, Caissier..."></div><div class="input-group"><label>Téléphone</label><input id="staffPhone" placeholder="+225 0701010101"></div><div class="input-group"><label>Email</label><input id="staffEmail" placeholder="jean@restaurant.com"></div><div style="display:flex; gap:12px; margin-top:20px; flex-wrap:wrap;"><button id="confirmStaff" class="btn btn-primary">Ajouter</button><button id="closeStaffModal" class="btn btn-outline">Annuler</button></div></div></div>
+        
+        <div id="stockModal" class="modal"><div class="modal-content"><h3><i class="fas fa-plus"></i> Ajouter un produit</h3><div class="input-group"><label>📦 Nom du produit</label><input id="stockName" placeholder="Ex: Tomates, Oignons..."></div><div class="input-group"><label>🔢 Quantité initiale</label><input id="stockQty" type="number" placeholder="10"></div><div class="input-group"><label>📏 Unité</label><select id="stockUnit"><option>kg</option><option>L</option><option>sac</option><option>carton</option><option>pièce</option></select></div><div class="input-group"><label>⚠️ Seuil d'alerte (min)</label><input id="stockMin" type="number" placeholder="5"></div><div class="input-group"><label>💰 Prix unitaire (FCFA)</label><input id="stockPrice" type="number" placeholder="500"></div><div style="display:flex; gap:12px; margin-top:20px; flex-wrap:wrap;"><button id="confirmStock" class="btn btn-primary">Ajouter</button><button id="closeStockModal" class="btn btn-outline">Annuler</button></div></div></div>
+        
+        <div id="qrModal" class="modal"><div class="modal-content" id="qrContent"></div></div>
+      `;
+      
+      document.getElementById("root").innerHTML = html;
+      
+      // Menu burger
+      const menuToggle = document.getElementById("menuToggle");
+      if (menuToggle) {
+        menuToggle.onclick = toggleSidebar;
+      }
+      
+      // Fermer sidebar quand on clique sur un lien en mobile
+      const navItems = document.querySelectorAll(".nav-item");
+      navItems.forEach(btn => {
+        btn.onclick = () => {
+          currentPage = btn.dataset.page;
+          if (window.innerWidth < 1024) {
+            sidebarOpen = false;
+            const sidebar = document.querySelector(".sidebar");
+            if (sidebar) sidebar.classList.remove("open");
+          }
+          renderApp();
+        };
+      });
+      
+      document.getElementById("logoutBtn")?.addEventListener("click", logout);
+      document.getElementById("themeToggle")?.addEventListener("click", toggleTheme);
+      
+      // Menu
+      document.querySelectorAll("[data-delete-menu]").forEach(btn => btn.onclick = () => { if(confirm("Supprimer ce plat ?")) deleteMenuItem(parseInt(btn.dataset.deleteMenu)); });
+      document.getElementById("openMenuModal")?.addEventListener("click", () => document.getElementById("menuModal").classList.add("active"));
+      document.getElementById("closeMenuModal")?.addEventListener("click", () => document.getElementById("menuModal").classList.remove("active"));
+      document.getElementById("confirmMenu")?.addEventListener("click", () => {
+        const name = document.getElementById("menuName").value;
+        const price = parseInt(document.getElementById("menuPrice").value);
+        const category = document.getElementById("menuCategory").value;
+        const description = document.getElementById("menuDesc").value;
+        if (name && price) { 
+          addMenuItem({ name, price, category, available: true, description }); 
+          document.getElementById("menuModal").classList.remove("active"); 
+          document.getElementById("menuName").value = ""; 
+          document.getElementById("menuPrice").value = ""; 
+        } else alert("Veuillez remplir tous les champs");
+      });
+      
+      // Tables
+      document.querySelectorAll("[data-update-table]").forEach(btn => btn.onclick = () => updateTableStatus(parseInt(btn.dataset.updateTable), document.getElementById(`status-${btn.dataset.updateTable}`).value));
+      document.querySelectorAll("[data-delete-table]").forEach(btn => btn.onclick = () => { if(confirm("Supprimer cette table ?")) deleteTable(parseInt(btn.dataset.deleteTable)); });
+      document.getElementById("openTableModal")?.addEventListener("click", () => document.getElementById("tableModal").classList.add("active"));
+      document.getElementById("closeTableModal")?.addEventListener("click", () => document.getElementById("tableModal").classList.remove("active"));
+      document.getElementById("confirmTable")?.addEventListener("click", () => {
+        const number = document.getElementById("tableNumber").value;
+        const capacity = parseInt(document.getElementById("tableCapacity").value);
+        if (number && capacity) { 
+          addTable({ number, capacity, status: "libre" }); 
+          document.getElementById("tableModal").classList.remove("active"); 
+          document.getElementById("tableNumber").value = ""; 
+          document.getElementById("tableCapacity").value = ""; 
+        } else alert("Veuillez remplir tous les champs");
+      });
+      
+      // Sélection table
+      document.querySelectorAll(".table-card").forEach(card => {
+        card.onclick = (e) => {
+          if (e.target.tagName === 'BUTTON' || e.target.tagName === 'SELECT') return;
+          const tableNum = card.querySelector(".table-num")?.innerText;
+          if (tableNum) {
+            selectedTable = selectedTable === tableNum ? null : tableNum;
+            renderApp();
+          }
+        };
+      });
+      
+      // Staff
+      document.querySelectorAll("[data-update-staff]").forEach(btn => btn.onclick = () => updateStaff(parseInt(btn.dataset.updateStaff), { status: document.getElementById(`staff-status-${btn.dataset.updateStaff}`).value }));
+      document.querySelectorAll("[data-delete-staff]").forEach(btn => btn.onclick = () => { if(confirm("Supprimer cet employé ?")) deleteStaff(parseInt(btn.dataset.deleteStaff)); });
+      document.getElementById("openStaffModal")?.addEventListener("click", () => document.getElementById("staffModal").classList.add("active"));
+      document.getElementById("closeStaffModal")?.addEventListener("click", () => document.getElementById("staffModal").classList.remove("active"));
+      document.getElementById("confirmStaff")?.addEventListener("click", () => {
+        const name = document.getElementById("staffName").value;
+        const role = document.getElementById("staffRole").value;
+        const phone = document.getElementById("staffPhone").value;
+        const email = document.getElementById("staffEmail").value;
+        if (name && role) { 
+          addStaff({ name, role, status: "present", phone, shift: "09h-17h", email }); 
+          document.getElementById("staffModal").classList.remove("active"); 
+          document.getElementById("staffName").value = ""; 
+          document.getElementById("staffRole").value = ""; 
+          document.getElementById("staffPhone").value = ""; 
+        } else alert("Veuillez remplir les champs");
+      });
+      
+      // Stock
+      document.querySelectorAll("[data-update-stock]").forEach(btn => btn.onclick = () => updateStock(parseInt(btn.dataset.updateStock), document.getElementById(`stock-${btn.dataset.updateStock}`).value));
+      document.querySelectorAll("[data-delete-stock]").forEach(btn => btn.onclick = () => { if(confirm("Supprimer ce produit ?")) deleteStockItem(parseInt(btn.dataset.deleteStock)); });
+      document.getElementById("openStockModal")?.addEventListener("click", () => document.getElementById("stockModal").classList.add("active"));
+      document.getElementById("closeStockModal")?.addEventListener("click", () => document.getElementById("stockModal").classList.remove("active"));
+      document.getElementById("confirmStock")?.addEventListener("click", () => {
+        const name = document.getElementById("stockName").value;
+        const qty = parseInt(document.getElementById("stockQty").value);
+        const unit = document.getElementById("stockUnit").value;
+        const min = parseInt(document.getElementById("stockMin").value);
+        const price = parseInt(document.getElementById("stockPrice").value);
+        if (name && !isNaN(qty) && !isNaN(min)) { 
+          addStockItem({ name, qty, unit, min, price }); 
+          document.getElementById("stockModal").classList.remove("active"); 
+          document.getElementById("stockName").value = ""; 
+          document.getElementById("stockQty").value = ""; 
+          document.getElementById("stockMin").value = ""; 
+          document.getElementById("stockPrice").value = ""; 
+        } else alert("Veuillez remplir tous les champs");
+      });
+      
+      // POS
+      document.querySelectorAll("[data-pos-add]").forEach(btn => btn.onclick = () => addToCart(appData.menu.find(m => m.id === parseInt(btn.dataset.posAdd))));
+      document.querySelectorAll("[data-remove-cart]").forEach(btn => btn.onclick = () => removeFromCart(parseInt(btn.dataset.removeCart)));
+      document.getElementById("posTableSelect")?.addEventListener("change", e => { selectedTable = e.target.value; renderApp(); });
+      document.getElementById("validateOrder")?.addEventListener("click", createOrder);
+      document.getElementById("clearCart")?.addEventListener("click", () => { cart = []; renderApp(); });
+      
+      // Commandes
+      document.querySelectorAll("[data-complete]").forEach(btn => btn.onclick = () => { 
+        const id = parseInt(btn.dataset.complete); 
+        const method = btn.dataset.method; 
+        if (method === "orange" || method === "mtn") { 
+          const phone = prompt("Numéro de téléphone (ex: 0701010101)"); 
+          if (phone && phone.length >= 8) completeOrder(id, method, phone); 
+          else alert("Numéro invalide"); 
+        } else completeOrder(id, "cash"); 
+      });
+      
+      // QR Code
+      document.querySelectorAll("[data-qr-table]").forEach(btn => { 
+        btn.onclick = () => { 
+          const tableNum = btn.dataset.qrTable; 
+          document.getElementById("qrContent").innerHTML = `<h3><i class="fas fa-qrcode"></i> QR Code Table ${tableNum}</h3><div id="qrcode-${tableNum}" style="display:flex; justify-content:center; margin:20px 0;"></div><p style="text-align:center; margin-top:16px;">Scannez avec votre téléphone pour accéder au menu digital</p><div style="display:flex; justify-content:center; margin-top:16px;"><button id="closeQRModal" class="btn btn-primary btn-sm">Fermer</button></div>`; 
+          document.getElementById("qrModal").classList.add("active"); 
+          setTimeout(() => { 
+            new QRCode(document.getElementById(`qrcode-${tableNum}`), { text: `https://restomanager.app/table/${tableNum}`, width: 200, height: 200 }); 
+          }, 100); 
+          document.getElementById("closeQRModal").onclick = () => document.getElementById("qrModal").classList.remove("active"); 
+        }; 
+      });
+      
+      // Exports
+      document.getElementById("exportCSV")?.addEventListener("click", exportOrdersCSV);
+      document.getElementById("exportPDF")?.addEventListener("click", exportOrdersPDF);
+      
+      // Notifications
+      const notifDiv = document.getElementById("notifications");
+      if (notifDiv) notifDiv.innerHTML = notifications.slice(0,4).map(n => `<div class="notification" style="border-left-color: ${n.type === 'success' ? '#10b981' : n.type === 'warning' ? '#f59e0b' : '#3b82f6'};">${n.message}</div>`).join('');
+      
+      // Graphique
+      initChart();
+    }
+    
+    // ========================================
+    // INITIALISATION
+    // ========================================
+    
+    loadData();
+    initTheme();
+    renderAuth();
+  })();
+</script>
+</body>
+</html>
